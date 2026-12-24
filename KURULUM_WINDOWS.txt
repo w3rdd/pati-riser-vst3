@@ -1,0 +1,32 @@
+PATI 1.1 (Windows 64-bit, VST3)
+
+KURULUM
+Pati.vst3 ve PatiFX.vst3 klasorlerini oldugu gibi su klasore kopyala:
+C:\Program Files\Common Files\VST3
+Sonra DAW'da plugin taramasini yenile.
+
+Pati     enstruman: riser'i kendisi uretir
+Pati FX  efekt: kanaldaki sesi filtreler, ustune riser ekler
+
+PAD        sol-sag: pitch / filtre, asagi-yukari: siddet / rezonans
+           Basili tuttukca calar, birakinca durur.
+RISE       A'dan B'ye otomatik yukselis, DAW temposuna kilitli. Tekrar bas: dur.
+           MIDI notasi da ayni seyi baslatir, nota tonu belirler.
+SET A / B  Yukselisin baslangic ve bitis noktasi. A sagda, B solda: downlifter.
+HOLD       Parmagi cekince de calmaya devam eder.
+LENGTH     Yukselisin olcu sayisi
+TEXTURE    noise - synth karisimi
+PULSE      Pitch yukseldikce 1/4'ten 1/32'ye hizlanan kesik ritim
+SPACE      Reverb
+CURVE      Yukselisin egrisi
+LAYER      (FX) eklenen riser'in seviyesi
+Knob: cift tik sifirlar, Shift ince ayar.
+
+KAYIT (Pati FX'i kanala efekt olarak ekle)
+Hareketi kaydet (sonradan duzenlenebilir):
+  Ableton  Automation Arm acik, kanal arm'li, Record'a bas, pad'i oynat.
+  Reaper   Kanal otomasyon modunu Touch veya Latch yap, Play'e bas, pad'i oynat.
+Sesi efektli kaydet:
+  Reaper   Plugin'i kanalin Input FX (IN FX) zincirine koy, kayda bas.
+  Ableton  Yeni bir audio kanalinin girisini Pati FX'li kanal yap (Post FX), kayda bas.
+  Cubase   Kanalda W (Write) acik, Play'e bas, pad'i oynat. Geri dinlerken R acik olsun.

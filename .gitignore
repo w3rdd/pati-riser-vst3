@@ -1,0 +1,5 @@
+build*/
+DPF/
+out/
+*.zip
+.DS_Store

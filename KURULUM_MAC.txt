@@ -1,0 +1,5 @@
+PATI (macOS 11+, Apple Silicon ve Intel, VST3)
+1) Pati.vst3 ve PatiFX.vst3 dosyalarini /Library/Audio/Plug-Ins/VST3 icine kopyala.
+2) Plugin Apple tarafindan noter onayli degil. Terminal'de bir kez calistir:
+   sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Pati.vst3 /Library/Audio/Plug-Ins/VST3/PatiFX.vst3
+3) Cubase'i yeniden baslat.

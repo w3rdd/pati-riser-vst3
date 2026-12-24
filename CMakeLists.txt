@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.15)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
+if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
+  set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
+endif()
+project(Pati VERSION 1.1.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(DPF_DIR "${CMAKE_SOURCE_DIR}/DPF" CACHE PATH "github.com/DISTRHO/DPF")
+set(PATI_TARGETS vst3 CACHE STRING "Formats to build; jack = standalone")
+add_subdirectory(${DPF_DIR} dpf)
+# Pati = instrument, PatiFX = audio effect. Same source.
+foreach(P Pati PatiFX)
+  dpf_add_plugin(${P} TARGETS ${PATI_TARGETS} UI_TYPE opengl NO_SHARED_RESOURCES
+    FILES_DSP src/Plugin.cpp FILES_UI src/UI.cpp)
+  target_include_directories(${P} PUBLIC src)
+endforeach()
+target_compile_definitions(Pati PUBLIC PATI_FX=0)
+target_compile_definitions(PatiFX PUBLIC PATI_FX=1)
