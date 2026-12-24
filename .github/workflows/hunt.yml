@@ -1,0 +1,20 @@
+name: Hunt
+on: { push: { branches: [shots] } }
+env: { DPF_SHA: 4238e1c7f0351bbe488d79f0899c540543ac7583, PV: "https://github.com/Tracktion/pluginval/releases/download/v1.0.3" }
+jobs:
+  hunt:
+    runs-on: windows-2022
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone -q https://github.com/DISTRHO/DPF && git -C DPF checkout -q $DPF_SHA && git -C DPF submodule update --init --recursive -q
+      - run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MODULE_LINKER_FLAGS="-static" -DCMAKE_SHARED_LINKER_FLAGS="-static" >/dev/null && cmake --build build -j4 >/dev/null 2>&1
+      - run: |
+          curl -sfL -o pv.zip $PV/pluginval_Windows.zip && 7z x -y pv.zip >/dev/null; gcc --version | head -1; which gdb
+          P="$(cygpath -w "$PWD/build/bin/Pati.vst3")"; F=0; N=0
+          for i in $(seq 1 90); do s=$((RANDOM*32768+RANDOM)); N=$((N+1))
+            timeout 60 ./pluginval.exe --skip-gui-tests --strictness-level 8 --random-seed $s --validate "$P" > l.txt 2>&1; c=$?
+            if [ $c -ne 0 ]; then F=$((F+1)); SEED=$s; echo "seed $s rc $c"; tail -4 l.txt; [ $F -ge 3 ] && break; fi; done
+          T="runs $N fails $F seed ${SEED:-} $(gcc -dumpversion)"
+          for k in 1 2 3 4 5 6 7 8 9 10 11 12; do timeout 120 gdb -batch -ex run -ex bt -ex "info registers rip rsp" -ex "x/3i \$rip" -ex "thread apply all bt 6" --args ./pluginval.exe --skip-gui-tests --strictness-level 8 $([ -n "$SEED" ] && [ $k -lt 5 ] && echo --random-seed $SEED) --validate "$P" > g.txt 2>&1; grep -q "SIGSEGV\|received signal" g.txt && break; done
+          echo "::error title=hunt::$( (echo "$T gdbtry $k"; grep -n -A45 "received signal" g.txt | cut -c1-220 | head -60) | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"

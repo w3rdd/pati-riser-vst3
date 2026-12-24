@@ -13,7 +13,7 @@ X
 D=/Library/Audio/Plug-Ins/VST3
 plutil -lint pick.xml; mkdir -p "/Users/Shared/My VST"
 sudo installer -pkg "$P" -target / -applyChoiceChangesXML "$PWD/pick.xml"
-pkgutil --pkg-info com.w3rdd.pati; ls "/Users/Shared" $D
+pkgutil --pkg-info com.w3rdd.pati; ls "/Users/Shared/My VST"
 test -d "/Users/Shared/My VST/PatiFX.vst3"
 sudo rm -rf "/Users/Shared/My VST"; sudo pkgutil --forget com.w3rdd.pati
 sudo installer -pkg "$P" -target /; ls $D
