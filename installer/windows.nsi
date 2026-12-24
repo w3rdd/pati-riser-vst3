@@ -5,14 +5,14 @@ Unicode true
 !include LogicLib.nsh
 !include FileFunc.nsh
 !include nsDialogs.nsh
-!define VERSION "1.1.1"
+!define VERSION "1.1.2"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pati"
 Name "Pati ${VERSION}"
 OutFile "${OUT}"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "Pati - made by Doğucan Ali Aslantürk"
-VIProductVersion "1.1.1.0"
+VIProductVersion "1.1.2.0"
 VIAddVersionKey "ProductName" "Pati"
 VIAddVersionKey "FileDescription" "Pati VST3 setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
