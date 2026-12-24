@@ -3,7 +3,7 @@ on: { push: { branches: [shots] } }
 env: { DPF_SHA: 4238e1c7f0351bbe488d79f0899c540543ac7583, PV: "https://github.com/Tracktion/pluginval/releases/download/v1.0.3" }
 jobs:
   hunt:
-    strategy: { fail-fast: false, matrix: { v: [pati, noengine, metronome, parameters] } }
+    strategy: { fail-fast: false, matrix: { v: [pati, patib, patic] } }
     name: hunt-${{ matrix.v }}
     runs-on: windows-2022
     defaults: { run: { shell: bash } }
@@ -22,6 +22,6 @@ jobs:
           (cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_MODULE_LINKER_FLAGS="-static" -DCMAKE_SHARED_LINKER_FLAGS="-static" && cmake --build build -j4) > b.txt 2>&1 || { echo "::error title=x::build failed $(grep -i error b.txt | head -3 | tr '\n' ' ')"; exit 0; }
           curl -sfL -o pv.zip $PV/pluginval_Windows.zip && 7z x -y pv.zip >/dev/null
           P="$(cygpath -w "$PWD/build/bin/Pati.vst3")"; F=0; N=0; T0=$SECONDS
-          while [ $((SECONDS-T0)) -lt 330 ]; do N=$((N+1)); timeout 60 ./pluginval.exe --skip-gui-tests --strictness-level 8 --validate "$P" > l.txt 2>&1; c=$?
+          while [ $((SECONDS-T0)) -lt 300 ]; do N=$((N+1)); timeout 60 ./pluginval.exe --skip-gui-tests --strictness-level 8 --validate "$P" > l.txt 2>&1; c=$?
             [ $c -ne 0 ] && { F=$((F+1)); R="$R [$c $(grep Starting l.txt | tail -1 | cut -c30-70)]"; }; done
           echo "::error title=hunt::$V runs $N fails $F $R"

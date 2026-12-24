@@ -1,4 +1,4 @@
-PATI 1.1.1 (Windows 64-bit, VST3)
+PATI 1.1.2 (Windows 64-bit, VST3)
 
 KURULUM
 Pati.vst3 ve PatiFX.vst3 klasorlerini oldugu gibi su klasore kopyala:
