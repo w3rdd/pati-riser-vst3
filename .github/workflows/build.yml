@@ -22,13 +22,20 @@ jobs:
       - name: Validate
         run: |
           curl -sfL -o pv.zip $PV/pluginval_macOS.zip && unzip -q pv.zip
-          for n in Pati PatiFX; do pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate "$PWD/build/bin/$n.vst3"; done
+          installer/validate.sh pluginval.app/Contents/MacOS/pluginval 8 "$PWD/build/bin/Pati.vst3" "$PWD/build/bin/PatiFX.vst3"
       - name: Package
         run: |
           mkdir out && cp -R build/bin/Pati.vst3 build/bin/PatiFX.vst3 KURULUM_MAC.txt LICENSE licenses out/
           ditto -c -k out Pati_Mac_VST3.zip
+          installer/mac.sh build/bin Pati_Setup_Mac.pkg
+      - name: Install the pkg and validate what it installed
+        run: |
+          sudo installer -pkg Pati_Setup_Mac.pkg -target /
+          D=/Library/Audio/Plug-Ins/VST3; ls -l $D
+          codesign --verify --deep --strict $D/Pati.vst3 && codesign --verify --deep --strict $D/PatiFX.vst3
+          installer/validate.sh pluginval.app/Contents/MacOS/pluginval 5 $D/Pati.vst3 $D/PatiFX.vst3
       - uses: actions/upload-artifact@v4
-        with: { name: mac, path: Pati_Mac_VST3.zip }
+        with: { name: mac, path: "Pati_*Mac*", if-no-files-found: error }
   windows:
     runs-on: windows-2022
     defaults: { run: { shell: bash } }
@@ -43,13 +50,26 @@ jobs:
       - name: Validate
         run: |
           curl -sfL -o pv.zip $PV/pluginval_Windows.zip && unzip -q pv.zip
-          for n in Pati PatiFX; do ./pluginval.exe --strictness-level 8 --skip-gui-tests --validate "$(cygpath -w "$PWD/build/bin/$n.vst3")"; done
+          installer/validate.sh "./pluginval.exe --skip-gui-tests" 8 "$(cygpath -w "$PWD/build/bin/Pati.vst3")" "$(cygpath -w "$PWD/build/bin/PatiFX.vst3")"
       - name: Package
         run: |
           mkdir out && cp -R build/bin/Pati.vst3 build/bin/PatiFX.vst3 KURULUM_WINDOWS.txt LICENSE licenses out/
-          cd out && 7z a -tzip ../Pati_Windows_VST3.zip . >/dev/null
+          (cd out && 7z a -tzip ../Pati_Windows_VST3.zip . >/dev/null)
+          printf '\xef\xbb\xbf' | cat - LICENSE > license-bom.txt
+          choco install nsis -y --no-progress >/dev/null
+          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 -INPUTCHARSET UTF8 "-DSRC=$(cygpath -w "$PWD/out")" "-DLIC=$(cygpath -w "$PWD/license-bom.txt")" "-DOUT=$(cygpath -w "$PWD/Pati_Setup_Windows.exe")" installer/windows.nsi
+      - name: Install with the setup, validate, uninstall
+        shell: pwsh
+        run: |
+          $d = "$env:CommonProgramFiles\VST3"
+          $p = Start-Process .\Pati_Setup_Windows.exe /S -Wait -PassThru; if ($p.ExitCode) { throw "setup $($p.ExitCode)" }
+          Get-ChildItem $d
+          foreach ($n in 'Pati','PatiFX') {
+            $p = Start-Process .\pluginval.exe "--strictness-level 5 --skip-gui-tests --validate `"$d\$n.vst3`"" -Wait -PassThru; if ($p.ExitCode) { throw "$n $($p.ExitCode)" } }
+          Start-Process "$env:ProgramFiles\Pati\Uninstall.exe" /S -Wait; Start-Sleep 5
+          if (Test-Path "$d\Pati*.vst3") { throw "uninstall left files" }
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: Pati_Windows_VST3.zip }
+        with: { name: windows, path: "Pati_*Windows*", if-no-files-found: error }
   release:
     needs: [mac, windows]
     runs-on: ubuntu-latest
@@ -59,4 +79,4 @@ jobs:
         with: { merge-multiple: true }
       - run: |
           gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --target $GITHUB_SHA --title "Pati 1.1" --notes "Free riser VST3 for Windows (64-bit) and macOS 11+ (Apple Silicon and Intel). See the README for installation."
-          gh release upload $TAG Pati_Mac_VST3.zip Pati_Windows_VST3.zip --clobber
+          gh release upload $TAG Pati_* --clobber

@@ -133,6 +133,7 @@ protected:
     for(int i=0;i<7;i++){ if(i==L){ rr({kLen.x+i*cw+2,kLen.y+2,cw-4,kLen.h-4},4); fillColor(ink); fill(); }
       label(fb,17,kLen.x+(i+.5f)*cw,kLen.y+kLen.h/2+.5f,kBarNames[i],i==L?paper:ink,ALIGN_CENTER|ALIGN_MIDDLE); }
     for(int i=0;i<NK;i++) knob(kn[i]);
+    label(fm,14,kLen.x+kLen.w,H-8,"made by Doğucan Ali Aslantürk",mute,ALIGN_RIGHT|ALIGN_BASELINE,.4f);
     // curve preview: what RISE will do over time
     const R c{556,596,220,62}; rr(c,5); fillColor(line); fill(); const float ex=std::pow(2.f,v[pCurve]*2);
     beginPath(); for(int j=0;j<=60;j++){ const float u=j/60.f, q=v[pAx]+(v[pBx]-v[pAx])*std::pow(u,ex), x_=c.x+10+u*(c.w-20), y_=c.y+c.h-9-q*(c.h-18); j?lineTo(x_,y_):moveTo(x_,y_); }

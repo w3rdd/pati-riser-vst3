@@ -20,13 +20,11 @@ Two plugins in one download:
 
 ## Install
 
-**Windows (64-bit):** copy `Pati.vst3` and `PatiFX.vst3` to `C:\Program Files\Common Files\VST3`, then rescan plugins.
+**Windows (64-bit):** run `Pati_Setup_Windows.exe`. It puts both plugins in `C:\Program Files\Common Files\VST3`. The setup is not code signed, so if SmartScreen appears choose More info, then Run anyway.
 
-**macOS 11+ (Apple Silicon and Intel):** copy both to `/Library/Audio/Plug-Ins/VST3`. The build is not notarized by Apple, so run this once in Terminal:
+**macOS 11+ (Apple Silicon and Intel):** run `Pati_Setup_Mac.pkg`. It puts both plugins in `/Library/Audio/Plug-Ins/VST3`. It is not notarized by Apple, so if macOS blocks it, open System Settings, Privacy & Security, and choose Open Anyway.
 
-```
-sudo xattr -dr com.apple.quarantine /Library/Audio/Plug-Ins/VST3/Pati.vst3 /Library/Audio/Plug-Ins/VST3/PatiFX.vst3
-```
+Restart your DAW or rescan plugins afterwards. Prefer to copy files yourself? Use the zip files on the same page.
 
 ## Record the pad
 
@@ -44,7 +42,7 @@ cmake --build build
 
 ## Türkçe
 
-Pati, XY pad'in üstünde uyuyan bir kediyle çalınan ücretsiz bir riser plugin'i. Kurulum ve kontroller için [Windows](KURULUM_WINDOWS.txt) ve [Mac](KURULUM_MAC.txt) notlarına bak.
+Doğucan Ali Aslantürk tarafından yapılan Pati, XY pad'in üstünde uyuyan bir kediyle çalınan ücretsiz bir riser plugin'i. Kurulum ve kontroller için [Windows](KURULUM_WINDOWS.txt) ve [Mac](KURULUM_MAC.txt) notlarına bak.
 
 ## License
 
