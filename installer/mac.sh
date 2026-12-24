@@ -2,7 +2,7 @@
 # Usage: installer/mac.sh <folder with Pati.vst3 and PatiFX.vst3> <output.dmg>
 set -euo pipefail
 LOG=$(mktemp); exec > >(tee "$LOG") 2>&1
-trap 'c=$?; sleep 1; [ $c -eq 0 ] || echo "::error title=mac.sh exit $c::$(tail -15 "$LOG" | awk "{printf \"%s%%0A\",\$0}")"' EXIT
+trap 'c=$?; set +x; sleep 1; [ $c -eq 0 ] || python3 -c "import sys;print(\"::error title=mac.sh exit::\"+\"%0A\".join(open(sys.argv[1]).read().replace(chr(37),\"%25\").splitlines()[-32:]))" "$LOG"' EXIT
 SRC=$1; OUT=$2; T=$(mktemp -d); mkdir "$T/root" "$T/res"
 cp -R "$SRC/Pati.vst3" "$SRC/PatiFX.vst3" "$T/root/"; cp "$(dirname "$0")/../LICENSE" "$T/res/LICENSE.txt"
 pkgbuild --analyze --root "$T/root" "$T/c.plist"
@@ -44,7 +44,7 @@ productbuild --distribution "$T/d.xml" --resources "$T/res" --package-path "$T" 
 osascript -l JavaScript -e "ObjC.import('AppKit'); if(!\$.NSWorkspace.sharedWorkspace.setIconForFileOptions(\$.NSImage.alloc.initWithContentsOfFile('$A/pati.icns'), '$P', 0)) throw 'icon'"
 cat > "$T/s.py" <<X
 files=["$P"]; format="UDZO"; icon="$A/pati.icns"; background="$A/mac_dmg.png"
-window_rect=((200,200),(560,380)); icon_size=112; text_size=13; default_view="icon-view"; show_toolbar=show_status_bar=show_sidebar=False
-icon_locations={"Pati Setup.pkg":(280,262)}
+window_rect=((200,200),(560,432)); icon_size=112; text_size=13; default_view="icon-view"; show_toolbar=show_status_bar=show_sidebar=False
+icon_locations={"Pati Setup.pkg":(280,258)}
 X
 dmgbuild -s "$T/s.py" "Pati 1.1.1" "$OUT"

@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir -p shots; hdiutil detach "/Volumes/Pati 1.1.1" -force || true; open Pati_Setup_Mac.dmg; sleep 12; screencapture -x shots/1.png
           open "/Volumes/Pati 1.1.1/Pati Setup.pkg"; sleep 15; screencapture -x shots/2.png
-          for i in 3 4 5; do osascript -e 'tell application "System Events" to key code 36' || true; sleep 4; screencapture -x shots/$i.png; done
+          for i in 3 4 5; do osascript -e 'tell application "System Events" to tell process "Installer" to click button "Continue" of window 1' || true; sleep 4; screencapture -x shots/$i.png; done
           git checkout --orphan shots-out; git reset -q; git add -f shots; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots; git push -f origin shots-out
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: "Pati_*Mac*", if-no-files-found: error }
