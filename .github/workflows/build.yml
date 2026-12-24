@@ -7,7 +7,7 @@ jobs:
   mac:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Get DPF (pinned)
         run: git clone https://github.com/DISTRHO/DPF && git -C DPF checkout $DPF_SHA && git -C DPF submodule update --init --recursive
       - name: Build universal
@@ -15,6 +15,12 @@ jobs:
       - name: Sign (ad hoc)
         run: |
           for n in Pati PatiFX; do
+            I=$PWD/build/bin/$n.vst3/Contents/Info.plist
+            plutil -replace CFBundleIdentifier -string com.w3rdd.$n $I
+            plutil -replace CFBundleVersion -string 1.1.0 $I
+            plutil -replace CFBundleShortVersionString -string 1.1.0 $I
+            plutil -replace NSHumanReadableCopyright -string "(c) 2026 Doğucan Ali Aslantürk (W3RDD)" $I
+            plutil -replace NSHighResolutionCapable -bool true $I
             codesign --force --deep -s - build/bin/$n.vst3
             codesign --verify --deep --strict build/bin/$n.vst3
             lipo -info build/bin/$n.vst3/Contents/MacOS/$n
@@ -40,7 +46,7 @@ jobs:
     runs-on: windows-2022
     defaults: { run: { shell: bash } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Get DPF (pinned)
         run: git clone https://github.com/DISTRHO/DPF && git -C DPF checkout $DPF_SHA && git -C DPF submodule update --init --recursive
       - name: Build
@@ -49,7 +55,7 @@ jobs:
           cmake --build build -j4
       - name: Validate
         run: |
-          curl -sfL -o pv.zip $PV/pluginval_Windows.zip && unzip -q pv.zip
+          curl -sfL -o pv.zip $PV/pluginval_Windows.zip && 7z x -y pv.zip >/dev/null
           installer/validate.sh "./pluginval.exe --skip-gui-tests" 8 "$(cygpath -w "$PWD/build/bin/Pati.vst3")" "$(cygpath -w "$PWD/build/bin/PatiFX.vst3")"
       - name: Package
         run: |
