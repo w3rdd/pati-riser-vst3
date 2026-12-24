@@ -1,7 +1,7 @@
 name: Build
-on: { push: { branches: [main] }, workflow_dispatch: {} }
+on: { push: { branches: [main, shots] }, workflow_dispatch: {} }
 permissions: { contents: write }
-concurrency: { group: release, cancel-in-progress: true }
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
 env: { DPF_SHA: 4238e1c7f0351bbe488d79f0899c540543ac7583, PV: "https://github.com/Tracktion/pluginval/releases/download/v1.0.3" }
 jobs:
   mac:
@@ -34,20 +34,16 @@ jobs:
           mkdir out && cp -R build/bin/Pati.vst3 build/bin/PatiFX.vst3 KURULUM_MAC.txt LICENSE licenses out/
           ditto -c -k out Pati_Mac_VST3.zip
           python3 -m venv v && v/bin/pip -q install dmgbuild && PATH="$PWD/v/bin:$PATH" installer/mac.sh build/bin Pati_Setup_Mac.dmg
-      - name: Install the pkg and validate what it installed
+      - name: Install from the disk image and validate
+        run: bash installer/test_mac.sh
+      - name: Photograph the setup
+        if: always() && github.ref == 'refs/heads/shots'
+        continue-on-error: true
         run: |
-          hdiutil attach -nobrowse Pati_Setup_Mac.dmg; P="/Volumes/Pati 1.1.1/Pati Setup.pkg"; ls -la "/Volumes/Pati 1.1.1"
-          xattr "$P" | grep -q ResourceFork || { echo "::error::pkg icon missing"; exit 1; }
-          installer -pkg "$P" -target / -showChoiceChangesXML > c.xml || true; cat c.xml
-          # a folder the user picked
-          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array><dict><key>attributeSetting</key><string>/Users/Shared/My VST</string><key>choiceAttribute</key><string>customLocation</string><key>choiceIdentifier</key><string>p</string></dict></array></plist>' > pick.xml
-          sudo installer -pkg "$P" -target / -applyChoiceChangesXML pick.xml; ls "/Users/Shared/My VST"
-          test -d "/Users/Shared/My VST/PatiFX.vst3" || { echo "::error::custom folder ignored"; exit 1; }
-          # the standard folder
-          sudo installer -pkg "$P" -target /
-          D=/Library/Audio/Plug-Ins/VST3; ls -l $D
-          codesign --verify --deep --strict $D/Pati.vst3 && codesign --verify --deep --strict $D/PatiFX.vst3
-          installer/validate.sh pluginval.app/Contents/MacOS/pluginval 5 $D/Pati.vst3 $D/PatiFX.vst3
+          mkdir -p shots; hdiutil detach "/Volumes/Pati 1.1.1" -force || true; open Pati_Setup_Mac.dmg; sleep 12; screencapture -x shots/1.png
+          open "/Volumes/Pati 1.1.1/Pati Setup.pkg"; sleep 15; screencapture -x shots/2.png
+          for i in 3 4 5; do osascript -e 'tell application "System Events" to key code 36' || true; sleep 4; screencapture -x shots/$i.png; done
+          git checkout --orphan shots-out; git reset -q; git add -f shots; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots; git push -f origin shots-out
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: "Pati_*Mac*", if-no-files-found: error }
   windows:
@@ -89,6 +85,7 @@ jobs:
         with: { name: windows, path: "Pati_*Windows*", if-no-files-found: error }
   release:
     needs: [mac, windows]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG: v1.1.1 }
     steps:
