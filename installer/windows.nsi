@@ -60,13 +60,13 @@ Section
   !insertmacro CHECK Pati
   !insertmacro CHECK PatiFX
   SetOutPath "$COMMONFILES64\VST3\Pati.vst3"
-  File /r "${SRC}/Pati.vst3/*"
+  File /r "${SRC}\Pati.vst3\*"
   SetOutPath "$COMMONFILES64\VST3\PatiFX.vst3"
-  File /r "${SRC}/PatiFX.vst3/*"
+  File /r "${SRC}\PatiFX.vst3\*"
   SetOutPath "$PROGRAMFILES64\Pati"
-  File "${SRC}/LICENSE"
-  File "${SRC}/KURULUM_WINDOWS.txt"
-  File /r "${SRC}/licenses"
+  File "${SRC}\LICENSE"
+  File "${SRC}\KURULUM_WINDOWS.txt"
+  File /r "${SRC}\licenses"
   WriteUninstaller "$PROGRAMFILES64\Pati\Uninstall.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Pati (VST3)"
   WriteRegStr HKLM "${UNINST}" "DisplayVersion" "${VERSION}"

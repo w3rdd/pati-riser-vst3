@@ -62,8 +62,8 @@ jobs:
           mkdir out && cp -R build/bin/Pati.vst3 build/bin/PatiFX.vst3 KURULUM_WINDOWS.txt LICENSE licenses out/
           (cd out && 7z a -tzip ../Pati_Windows_VST3.zip . >/dev/null)
           printf '\xef\xbb\xbf' | cat - LICENSE > license-bom.txt
-          choco install nsis -y --no-progress >/dev/null
-          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 -INPUTCHARSET UTF8 "-DSRC=$(cygpath -w "$PWD/out")" "-DLIC=$(cygpath -w "$PWD/license-bom.txt")" "-DOUT=$(cygpath -w "$PWD/Pati_Setup_Windows.exe")" installer/windows.nsi
+          [ -f "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress > choco.log 2>&1 || { echo "::error title=choco::$(tail -8 choco.log | tr -d '\r' | awk '{printf "%s%%0A",$0}')"; exit 1; }
+          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 -INPUTCHARSET UTF8 "-DSRC=$(cygpath -w "$PWD/out")" "-DLIC=$(cygpath -w "$PWD/license-bom.txt")" "-DOUT=$(cygpath -w "$PWD/Pati_Setup_Windows.exe")" installer/windows.nsi > nsis.log 2>&1 || { cat nsis.log; echo "::error title=nsis::$(tail -15 nsis.log | tr -d '\r' | awk '{printf "%s%%0A",$0}')"; exit 1; }
       - name: Install with the setup, validate, uninstall
         shell: pwsh
         run: |
