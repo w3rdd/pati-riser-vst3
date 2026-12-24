@@ -11,7 +11,8 @@ cat > pick.xml <<X
 <plist version="1.0"><array><dict><key>attributeSetting</key><string>/Users/Shared/My VST</string><key>choiceAttribute</key><string>customLocation</string><key>choiceIdentifier</key><string>p</string></dict></array></plist>
 X
 D=/Library/Audio/Plug-Ins/VST3
-sudo installer -pkg "$P" -target / -applyChoiceChangesXML pick.xml
+plutil -lint pick.xml; mkdir -p "/Users/Shared/My VST"
+sudo installer -pkg "$P" -target / -applyChoiceChangesXML "$PWD/pick.xml"
 pkgutil --pkg-info com.w3rdd.pati; ls "/Users/Shared" $D
 test -d "/Users/Shared/My VST/PatiFX.vst3"
 sudo rm -rf "/Users/Shared/My VST"; sudo pkgutil --forget com.w3rdd.pati
