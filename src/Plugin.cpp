@@ -12,7 +12,7 @@ protected:
   const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
   const char* getDescription() const override { return "Riser on an XY pad."; }
   const char* getLicense() const override { return "MIT with Commons Clause"; }
-  uint32_t getVersion() const override { return d_version(1,1,0); }
+  uint32_t getVersion() const override { return d_version(1,1,1); }
   void initParameter(uint32_t i,Parameter& q) override {
     const ParamDef& d=kParams[i]; q.name=d.name; q.symbol=d.symbol; q.ranges=ParameterRanges(d.def,d.min,d.max);
     q.hints=d.kind==3?kParameterIsOutput:kParameterIsAutomatable;

@@ -20,9 +20,11 @@ Two plugins in one download:
 
 ## Install
 
-**Windows (64-bit):** run `Pati_Setup_Windows.exe`. It puts both plugins in `C:\Program Files\Common Files\VST3`. The setup is not code signed, so if SmartScreen appears choose More info, then Run anyway.
+**Windows (64-bit):** run `Pati_Setup_Windows.exe`. It suggests `C:\Program Files\Common Files\VST3`, or pick your own folder. The setup is not code signed, so if SmartScreen appears choose More info, then Run anyway.
 
-**macOS 11+ (Apple Silicon and Intel):** run `Pati_Setup_Mac.pkg`. It puts both plugins in `/Library/Audio/Plug-Ins/VST3`. It is not notarized by Apple, so if macOS blocks it, open System Settings, Privacy & Security, and choose Open Anyway.
+**macOS 11+ (Apple Silicon and Intel):** open `Pati_Setup_Mac.dmg` and run Pati Setup. It suggests `/Library/Audio/Plug-Ins/VST3`; to pick your own folder, click the location on the Installation Type page. The setup is not notarized by Apple, so if macOS blocks it, open System Settings, Privacy & Security, and choose Open Anyway.
+
+If you picked your own folder, add it to the VST3 paths in your DAW.
 
 Restart your DAW or rescan plugins afterwards. Prefer to copy files yourself? Use the zip files on the same page.
 
